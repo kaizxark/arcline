@@ -591,7 +591,16 @@
       "@deepseek-ai/dsh-workflow-ptc": ["./packages/workflow/workflow-ptc/src"],
       "@deepseek-ai/dsh-working-directory": ["./packages/session/working-directory/src"],
       "@deepseek-ai/dsh-workspace": ["./packages/workspace/workspace/src"],
-      "@deepseek-ai/dsh-workspace-changes": ["./packages/deliverables/workspace-changes/src"]
+      "@deepseek-ai/dsh-workspace-changes": ["./packages/deliverables/workspace-changes/src"],
+      "@deepseek-ai/dsh-memory": ["./packages/memory/memory/src"],
+      "@deepseek-ai/dsh-memory/types": ["./packages/memory/memory/src/types.ts"],
+      "@deepseek-ai/dsh-memory/brand": ["./packages/memory/memory/src/brand.ts"],
+      "@deepseek-ai/dsh-memory-embedder": ["./packages/memory/memory-embedder/src"],
+      "@deepseek-ai/dsh-memory-sqlite": ["./packages/memory/memory-sqlite/src"],
+      "@deepseek-ai/dsh-memory-ingestor": ["./packages/memory/memory-ingestor/src"],
+      "@deepseek-ai/dsh-memory-ingestor/chunker": ["./packages/memory/memory-ingestor/src/chunker.ts"],
+      "@deepseek-ai/dsh-tool-memory": ["./packages/memory/tool-memory/src"],
+      "@deepseek-ai/dsh-command-check": ["./packages/memory/command-check/src"]
       // END generated package aliases
     }
   }

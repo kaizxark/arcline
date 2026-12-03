@@ -1,6 +1,6 @@
 {
   "name": "arcline",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "ARCline: A high-performance agentic harness and AI coding assistant with Web UI, terminal, and headless execution",
   "author": "kaizxark <kaizxark@gmail.com>",
   "license": "MIT",
@@ -29,6 +29,7 @@
   "files": [
     "bin",
     "dist",
+    "plugins",
     "arcline.overlay.yml",
     "README.md",
     "LICENSE"

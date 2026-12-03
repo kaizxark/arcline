@@ -25,3 +25,37 @@
 
 - id: ui-sidebar-browser
   disabled: false
+
+# ARCline Adaptive External Memory (Hot / Warm / Cold + /check + memory_retrieve)
+- insert:
+    - id: arcline-memory
+      name: cordis:group
+      group: true
+      isolate:
+        memory: true
+        embeddings: true
+      config:
+        - id: memory-embedder
+          name: './plugins/memory-embedder.mjs'
+          config:
+            mode: local-hash
+            dimensions: 384
+        - id: memory-sqlite
+          name: './plugins/memory-sqlite.mjs'
+          config:
+            path: !!js dshHomePath('memory', 'arcline-memory.db')
+            journalMode: wal
+        - id: memory-ingestor
+          name: './plugins/memory-ingestor.mjs'
+          config:
+            autoIngestTurns: true
+            chunkSizeTokens: 400
+            chunkOverlapTokens: 64
+        - id: tool-memory
+          name: './plugins/tool-memory.mjs'
+          config:
+            autoRetrievePreStep: true
+            autoRetrieveBudgetTokens: 800
+            toolMaxTokens: 1500
+        - id: command-check
+          name: './plugins/command-check.mjs'
