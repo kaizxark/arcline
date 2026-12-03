@@ -11,42 +11,29 @@ mkdirSync(overridesRoot, { recursive: true })
 
 const packageDirs = []
 
-// All client packages
-for (const entry of readdirSync(resolve(repoRoot, 'packages/client'), { withFileTypes: true })) {
-  if (entry.isDirectory()) {
-    packageDirs.push(resolve(repoRoot, 'packages/client', entry.name))
+for (const group of readdirSync(resolve(repoRoot, 'packages'), { withFileTypes: true })) {
+  if (!group.isDirectory()) continue
+  if (group.name === 'arcline' || group.name === 'test-support') continue
+  const groupDir = resolve(repoRoot, 'packages', group.name)
+  for (const pkg of readdirSync(groupDir, { withFileTypes: true })) {
+    if (!pkg.isDirectory()) continue
+    packageDirs.push(resolve(groupDir, pkg.name))
   }
 }
+packageDirs.push(resolve(repoRoot, 'apps/cli'))
 
-// All API packages (client faces)
-for (const entry of readdirSync(resolve(repoRoot, 'packages/api'), { withFileTypes: true })) {
-  if (entry.isDirectory()) {
-    packageDirs.push(resolve(repoRoot, 'packages/api', entry.name))
-  }
-}
+const fullManifestPackages = new Set([
+  '@deepseek-ai/dsh-message-quotes',
+  '@deepseek-ai/dsh-client-ui-file-drag',
+  '@deepseek-ai/dsh-deliverable-file-references',
+  '@deepseek-ai/dsh-official-bundles',
+  '@deepseek-ai/dsh-plugin-detail',
+  '@deepseek-ai/dsh-web-app',
+])
 
-// Additional backend/client packages updated for ARCline
-const extraPackages = [
-  'packages/core/system-prompt',
-  'packages/context/harness-dev-context',
-  'packages/llm/llm',
-  'packages/acp/acp',
-  'packages/sdk/server',
-  'packages/bundle/sdk-app',
-  'packages/subagent/subagent-acp',
-  'packages/subagent/subagent-codex',
-  'packages/web/web-fetch-http',
-  'packages/web/web-search-exa',
-  'packages/web/web-search-perplexity',
-  'packages/experimental/claude-code-mods',
-  'packages/extensions/ui-cordis',
-  'packages/session/message-quotes',
-  'packages/session-query/session-log-export',
-]
-
-for (const rel of extraPackages) {
-  packageDirs.push(resolve(repoRoot, rel))
-}
+const skipPackages = new Set([
+  '@deepseek-ai/dsh-ptc-runtime-node',
+])
 
 let copied = 0
 for (const pkgDir of packageDirs) {
@@ -55,8 +42,10 @@ for (const pkgDir of packageDirs) {
   if (!existsSync(pkgJsonPath) || !existsSync(libDir)) continue
   const pkg = JSON.parse(readFileSync(pkgJsonPath, 'utf8'))
   if (!pkg.name?.startsWith('@deepseek-ai/')) continue
+  if (skipPackages.has(pkg.name)) continue
   const unscoped = pkg.name.slice('@deepseek-ai/'.length)
-  const destLib = join(overridesRoot, unscoped, 'lib')
+  const destPkg = join(overridesRoot, unscoped)
+  const destLib = join(destPkg, 'lib')
   cpSync(libDir, destLib, {
     recursive: true,
     filter: (src) => {
@@ -65,6 +54,15 @@ for (const pkgDir of packageDirs) {
       return true
     },
   })
+  if (fullManifestPackages.has(pkg.name)) {
+    cpSync(pkgJsonPath, join(destPkg, 'package.json'))
+    for (const extra of ['cordis.patch.yml', 'presets', 'locale']) {
+      const extraSrc = join(pkgDir, extra)
+      if (existsSync(extraSrc)) {
+        cpSync(extraSrc, join(destPkg, extra), { recursive: true })
+      }
+    }
+  }
   copied++
 }
 

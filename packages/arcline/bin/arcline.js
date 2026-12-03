@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve, join } from 'node:path';
-import { existsSync, readdirSync, readFileSync, writeFileSync, cpSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, cpSync, rmSync } from 'node:fs';
 import { Transform } from 'node:stream';
 
 // Verify Node.js version requirement
@@ -101,7 +101,8 @@ function brandInstalledScope(scopeDir) {
       for (const entry of pkgs) {
         if (!entry.isDirectory()) continue;
         const targetPkg = join(scopeDir, entry.name);
-        if (existsSync(targetPkg)) {
+        if (existsSync(targetPkg) || existsSync(join(bundledOverrides, entry.name, 'package.json'))) {
+          mkdirSync(targetPkg, { recursive: true });
           cpSync(join(bundledOverrides, entry.name), targetPkg, { recursive: true, force: true });
         }
       }
@@ -154,27 +155,6 @@ function brandInstalledScope(scopeDir) {
             try {
               let content = readFileSync(full, 'utf8');
               let changed = false;
-              // Disable automatic deepseek models and services in cordis config
-              const disableIds = [
-                'llm-deepseek-account',
-                'llm-deepseek',
-                'plugin-package-inventory-deepseek',
-                'web-search-deepseek',
-                'web-deepseek-api',
-                'deepseek-account',
-                'account-controller',
-                'ui-settings-account',
-              ];
-              for (const id of disableIds) {
-                if (content.includes(`id: ${id}`)) {
-                  const re = new RegExp(`(-\\s+id:\\s+${id}\\s*\\n)(?!\\s+disabled:\\s+true)`, 'g');
-                  const next = content.replace(re, '$1      disabled: true\n');
-                  if (next !== content) {
-                    content = next;
-                    changed = true;
-                  }
-                }
-              }
               if (content.includes('provider: deepseek-official')) {
                 content = content.replaceAll('provider: deepseek-official', 'provider: custom');
                 changed = true;
