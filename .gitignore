@@ -49,4 +49,5 @@ worktrees/
 native/system/test/bin/
 
 .next/
+packages/arcline/overrides/
 

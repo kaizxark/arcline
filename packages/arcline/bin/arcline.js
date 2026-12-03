@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve, join } from 'node:path';
-import { existsSync, readdirSync, readFileSync, writeFileSync, cpSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync, cpSync, rmSync } from 'node:fs';
 import { Transform } from 'node:stream';
 
 // Verify Node.js version requirement
@@ -19,7 +19,12 @@ const require = createRequire(import.meta.url);
 const currentDir = dirname(fileURLToPath(import.meta.url));
 const packageRootDir = resolve(currentDir, '..');
 const bundledDist = join(packageRootDir, 'dist');
+const bundledOverrides = join(packageRootDir, 'overrides', '@deepseek-ai');
 const overlayPath = join(packageRootDir, 'arcline.overlay.yml');
+let pkgVersion = '0.7.2';
+try {
+  pkgVersion = JSON.parse(readFileSync(join(packageRootDir, 'package.json'), 'utf8')).version || pkgVersion;
+} catch {}
 
 let dshBin;
 const possibleBinPaths = [
@@ -45,35 +50,65 @@ if (!dshBin) {
 }
 
 // 1. Sync bundled ARCline web assets to @deepseek-ai/dsh-web-frontend if present
-try {
-  let webFrontendDir;
+function resolveWebFrontendDir() {
+  const resolvers = [require];
   try {
-    webFrontendDir = dirname(require.resolve('@deepseek-ai/dsh-web-frontend/package.json'));
-  } catch {
-    const candidates = [
-      resolve(packageRootDir, 'node_modules/@deepseek-ai/dsh-web-frontend'),
-      resolve(packageRootDir, '../../node_modules/@deepseek-ai/dsh-web-frontend'),
-      resolve(packageRootDir, '../host/frontend-static/node_modules/@deepseek-ai/dsh-web-frontend'),
-    ];
-    for (const c of candidates) {
-      if (existsSync(c)) {
-        webFrontendDir = c;
-        break;
-      }
-    }
+    const dshRequire = createRequire(dshBin);
+    resolvers.unshift(dshRequire);
+    try {
+      const webAppPkg = dshRequire.resolve('@deepseek-ai/dsh-web-app/package.json');
+      resolvers.unshift(createRequire(webAppPkg));
+    } catch {}
+  } catch {}
+
+  for (const r of resolvers) {
+    try {
+      return dirname(r.resolve('@deepseek-ai/dsh-web-frontend/package.json'));
+    } catch {}
   }
+
+  const candidates = [
+    resolve(dirname(dshBin), '../node_modules/@deepseek-ai/dsh-web-frontend'),
+    resolve(dirname(dshBin), '../../@deepseek-ai/dsh-web-frontend'),
+    resolve(dirname(dshBin), '../../../@deepseek-ai/dsh-web-frontend'),
+    resolve(packageRootDir, 'node_modules/@deepseek-ai/dsh-web-frontend'),
+    resolve(packageRootDir, '../../node_modules/@deepseek-ai/dsh-web-frontend'),
+    resolve(packageRootDir, '../host/frontend-static/node_modules/@deepseek-ai/dsh-web-frontend'),
+  ];
+  for (const c of candidates) {
+    if (existsSync(c)) return c;
+  }
+  return undefined;
+}
+
+try {
+  const webFrontendDir = resolveWebFrontendDir();
   if (webFrontendDir && existsSync(bundledDist)) {
     const targetDist = join(webFrontendDir, 'dist');
+    rmSync(targetDist, { recursive: true, force: true });
     cpSync(bundledDist, targetDist, { recursive: true, force: true });
   }
 } catch {
   // best-effort
 }
 
-// 2. Brand patch installed @deepseek-ai packages so the UI, client bundles, and configs show ARCline with no default deepseek models
+// 2. Sync ARCline client/backend overrides & brand-patch installed @deepseek-ai packages
 function brandInstalledScope(scopeDir) {
   try {
-    const sentinel = join(scopeDir, '.arcline-branded-v4');
+    const overrideSentinel = join(scopeDir, `.arcline-overrides-${pkgVersion}`);
+    if (existsSync(bundledOverrides) && !existsSync(overrideSentinel)) {
+      const pkgs = readdirSync(bundledOverrides, { withFileTypes: true });
+      for (const entry of pkgs) {
+        if (!entry.isDirectory()) continue;
+        const targetPkg = join(scopeDir, entry.name);
+        if (existsSync(targetPkg)) {
+          cpSync(join(bundledOverrides, entry.name), targetPkg, { recursive: true, force: true });
+        }
+      }
+      try { writeFileSync(overrideSentinel, '1', 'utf8'); } catch {}
+    }
+
+    const sentinel = join(scopeDir, `.arcline-branded-${pkgVersion}`);
     if (existsSync(sentinel)) return;
 
     function walk(dir) {
@@ -92,7 +127,8 @@ function brandInstalledScope(scopeDir) {
               let content = readFileSync(full, 'utf8');
               let changed = false;
               if (content.includes('DeepSeek Harness')) {
-                content = content.replaceAll('DeepSeek Harness’s', 'ARCline’s')
+                content = content.replaceAll('ARCline DeepSeek Harness', 'ARCline')
+                                 .replaceAll('DeepSeek Harness’s', 'ARCline’s')
                                  .replaceAll('DeepSeek Harness’', 'ARCline’s')
                                  .replaceAll("DeepSeek Harness's", "ARCline's")
                                  .replaceAll('DeepSeek Harness', 'ARCline');
@@ -188,7 +224,8 @@ function createBrandTransform() {
           .filter(line => !line.includes('[llm-deepseek') && !line.includes('api.deepseek.com'))
           .join('\n');
       }
-      str = str.replaceAll('DeepSeek Harness’s', 'ARCline’s')
+      str = str.replaceAll('ARCline DeepSeek Harness', 'ARCline')
+               .replaceAll('DeepSeek Harness’s', 'ARCline’s')
                .replaceAll('DeepSeek Harness’', 'ARCline’s')
                .replaceAll("DeepSeek Harness's", "ARCline's")
                .replaceAll('DeepSeek Harness', 'ARCline')

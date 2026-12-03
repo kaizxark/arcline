@@ -21,7 +21,6 @@ const plugins = [
 const external = [
   'node:*',
   '@deepseek-ai/cordis',
-  '@deepseek-ai/schemastery',
   '@deepseek-ai/dsh-agent',
   '@deepseek-ai/dsh-brand',
   '@deepseek-ai/dsh-commands',
