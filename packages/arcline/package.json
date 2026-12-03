@@ -1,6 +1,6 @@
 {
   "name": "arcline",
-  "version": "0.4.5",
+  "version": "0.5.0",
   "description": "ARCline: A high-performance agentic harness and AI coding assistant with Web UI, terminal, and headless execution",
   "author": "kaizxark <kaizxark@gmail.com>",
   "license": "MIT",
@@ -20,8 +20,7 @@
     "tui",
     "web",
     "harness",
-    "coding-assistant",
-    "deepseek"
+    "coding-assistant"
   ],
   "type": "module",
   "bin": {

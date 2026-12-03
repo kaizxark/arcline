@@ -353,21 +353,25 @@
 }
 
 .purple {
+  color: #6366f1;
   background: rgba(99, 102, 241, 0.12);
   border: 0.5px solid rgba(99, 102, 241, 0.25);
 }
 
 .blue {
+  color: #0284c7;
   background: rgba(56, 189, 248, 0.12);
   border: 0.5px solid rgba(56, 189, 248, 0.25);
 }
 
 .rose {
+  color: #e11d48;
   background: rgba(244, 63, 94, 0.12);
   border: 0.5px solid rgba(244, 63, 94, 0.25);
 }
 
 .emerald {
+  color: #059669;
   background: rgba(52, 211, 153, 0.12);
   border: 0.5px solid rgba(52, 211, 153, 0.25);
 }

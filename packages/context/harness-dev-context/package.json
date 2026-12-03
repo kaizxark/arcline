@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-harness-dev-context",
-  "description": "Model context naming the DeepSeek Harness checkout and Web GUI URL without letting either change the system prompt",
+  "description": "Model context naming the ARCline checkout and Web GUI URL without letting either change the system prompt",
   "version": "0.2.1-rc.3",
   "publishConfig": {
     "access": "public"

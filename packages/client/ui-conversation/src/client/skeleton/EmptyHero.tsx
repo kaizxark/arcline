@@ -190,28 +190,56 @@ export function HeroSuggestions() {
 
   const actionCards = [
     {
-      icon: '⚡',
+      icon: (
+        <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+        </svg>
+      ),
       accent: 'purple',
       title: 'Explore Architecture',
       desc: 'Map codebase structure, key dependencies, and system entrypoints',
       prompt: 'Explain the architecture of this project, including directory structure, main dependencies, and entrypoints.',
     },
     {
-      icon: '🛠️',
+      icon: (
+        <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+        </svg>
+      ),
       accent: 'blue',
       title: 'Build a Feature',
       desc: 'Plan, implement, and verify new capabilities with tests',
       prompt: 'I want to build a new feature. Please help me plan the implementation steps, write clean code, and verify it.',
     },
     {
-      icon: '🐞',
+      icon: (
+        <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m8 2 1.88 1.88" />
+          <path d="M14.12 3.88 16 2" />
+          <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1" />
+          <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6" />
+          <path d="M12 20v-9" />
+          <path d="M6.53 9C4.6 8.8 3 7.1 3 5" />
+          <path d="M6 13H2" />
+          <path d="M3 21c0-2.1 1.7-3.9 3.8-4" />
+          <path d="M20.97 5c0 2.1-1.6 3.8-3.5 4" />
+          <path d="M22 13h-4" />
+          <path d="M17.2 17c2.1.1 3.8 1.9 3.8 4" />
+        </svg>
+      ),
       accent: 'rose',
       title: 'Debug & Fix Errors',
       desc: 'Diagnose runtime exceptions, failing tests, or unexpected bugs',
       prompt: 'Help me diagnose and fix an issue or test failure in this workspace.',
     },
     {
-      icon: '🧪',
+      icon: (
+        <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M9 3h6" />
+          <path d="M10 9h4" />
+          <path d="M10 3v6l-4 9a2 2 0 0 0 1.8 2.9h8.4a2 2 0 0 0 1.8-2.9l-4-9V3" />
+        </svg>
+      ),
       accent: 'emerald',
       title: 'Test & Refactor',
       desc: 'Increase test coverage, clean up technical debt, and optimize performance',

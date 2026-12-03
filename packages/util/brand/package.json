@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-brand",
-  "description": "Stateless branded primitive types for the DeepSeek Harness",
+  "description": "Stateless branded primitive types for the ARCline",
   "version": "0.2.1-rc.3",
   "publishConfig": {
     "access": "public"

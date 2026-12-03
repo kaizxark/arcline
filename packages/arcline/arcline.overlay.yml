@@ -20,5 +20,8 @@
 - id: account-controller
   disabled: true
 
+- id: ui-settings-account
+  disabled: true
+
 - id: ui-sidebar-browser
   disabled: false

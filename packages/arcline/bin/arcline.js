@@ -73,7 +73,7 @@ try {
 // 2. Brand patch installed @deepseek-ai packages so the UI, client bundles, and configs show ARCline with no default deepseek models
 function brandInstalledScope(scopeDir) {
   try {
-    const sentinel = join(scopeDir, '.arcline-branded-v3');
+    const sentinel = join(scopeDir, '.arcline-branded-v4');
     if (existsSync(sentinel)) return;
 
     function walk(dir) {
@@ -87,13 +87,14 @@ function brandInstalledScope(scopeDir) {
           }
         } else if (entry.isFile()) {
           const name = entry.name;
-          if (name.endsWith('.js') || name.endsWith('.html') || name.endsWith('.webmanifest')) {
+          if (name.endsWith('.js') || name.endsWith('.html') || name.endsWith('.webmanifest') || name.endsWith('.json')) {
             try {
               let content = readFileSync(full, 'utf8');
               let changed = false;
               if (content.includes('DeepSeek Harness')) {
                 content = content.replaceAll('DeepSeek Harness’s', 'ARCline’s')
                                  .replaceAll('DeepSeek Harness’', 'ARCline’s')
+                                 .replaceAll("DeepSeek Harness's", "ARCline's")
                                  .replaceAll('DeepSeek Harness', 'ARCline');
                 changed = true;
               }
@@ -105,7 +106,7 @@ function brandInstalledScope(scopeDir) {
                 content = content.replaceAll('dsh web:', 'arcline web:');
                 changed = true;
               }
-              if (content.includes('HARNESS')) {
+              if (name.endsWith('.js') && content.includes('HARNESS')) {
                 content = content.replaceAll('HARNESS', 'ARCLINE');
                 changed = true;
               }
@@ -118,33 +119,25 @@ function brandInstalledScope(scopeDir) {
               let content = readFileSync(full, 'utf8');
               let changed = false;
               // Disable automatic deepseek models and services in cordis config
-              if (content.includes('id: llm-deepseek-account')) {
-                content = content.replace(/(-\s+id:\s+llm-deepseek-account\s*\n)(?!\s+disabled:\s+true)/g, '$1      disabled: true\n');
-                changed = true;
-              }
-              if (content.includes('id: llm-deepseek')) {
-                content = content.replace(/(-\s+id:\s+llm-deepseek\s*\n)(?!\s+disabled:\s+true)/g, '$1      disabled: true\n');
-                changed = true;
-              }
-              if (content.includes('id: plugin-package-inventory-deepseek')) {
-                content = content.replace(/(-\s+id:\s+plugin-package-inventory-deepseek\s*\n)(?!\s+disabled:\s+true)/g, '$1      disabled: true\n');
-                changed = true;
-              }
-              if (content.includes('id: web-search-deepseek')) {
-                content = content.replace(/(-\s+id:\s+web-search-deepseek\s*\n)(?!\s+disabled:\s+true)/g, '$1      disabled: true\n');
-                changed = true;
-              }
-              if (content.includes('id: web-deepseek-api')) {
-                content = content.replace(/(-\s+id:\s+web-deepseek-api\s*\n)(?!\s+disabled:\s+true)/g, '$1      disabled: true\n');
-                changed = true;
-              }
-              if (content.includes('id: deepseek-account')) {
-                content = content.replace(/(-\s+id:\s+deepseek-account\s*\n)(?!\s+disabled:\s+true)/g, '$1      disabled: true\n');
-                changed = true;
-              }
-              if (content.includes('id: account-controller')) {
-                content = content.replace(/(-\s+id:\s+account-controller\s*\n)(?!\s+disabled:\s+true)/g, '$1      disabled: true\n');
-                changed = true;
+              const disableIds = [
+                'llm-deepseek-account',
+                'llm-deepseek',
+                'plugin-package-inventory-deepseek',
+                'web-search-deepseek',
+                'web-deepseek-api',
+                'deepseek-account',
+                'account-controller',
+                'ui-settings-account',
+              ];
+              for (const id of disableIds) {
+                if (content.includes(`id: ${id}`)) {
+                  const re = new RegExp(`(-\\s+id:\\s+${id}\\s*\\n)(?!\\s+disabled:\\s+true)`, 'g');
+                  const next = content.replace(re, '$1      disabled: true\n');
+                  if (next !== content) {
+                    content = next;
+                    changed = true;
+                  }
+                }
               }
               if (content.includes('provider: deepseek-official')) {
                 content = content.replaceAll('provider: deepseek-official', 'provider: custom');
@@ -195,16 +188,30 @@ function createBrandTransform() {
           .filter(line => !line.includes('[llm-deepseek') && !line.includes('api.deepseek.com'))
           .join('\n');
       }
-      str = str.replaceAll('dsh web:', 'arcline web:')
-               .replaceAll('dsh:', 'arcline:')
-               .replaceAll('DeepSeek Harness', 'ARCline');
+      str = str.replaceAll('DeepSeek Harness’s', 'ARCline’s')
+               .replaceAll('DeepSeek Harness’', 'ARCline’s')
+               .replaceAll("DeepSeek Harness's", "ARCline's")
+               .replaceAll('DeepSeek Harness', 'ARCline')
+               .replaceAll('boot a ARCline', 'boot an ARCline')
+               .replaceAll('Usage: dsh', 'Usage: arcline')
+               .replace(/\bdsh\b(?=\s+(?:web|headless|tui|acp|sdk|rescue|plugin|--profile|-h|--help|-V|--version)\b|:)/g, 'arcline')
+               .replace(/\bDSH\b/g, 'ARCline');
       callback(null, Buffer.from(str));
     }
   });
 }
 
-// 4. Inject --patch overlay if present to guarantee no deepseek models are mounted
+// 4. Handle top-level --version / -V directly with ARCline's package version
 const rawArgs = process.argv.slice(2);
+if (rawArgs.length === 1 && (rawArgs[0] === '-V' || rawArgs[0] === '--version')) {
+  try {
+    const pkg = JSON.parse(readFileSync(join(packageRootDir, 'package.json'), 'utf8'));
+    process.stdout.write(`${pkg.version}\n`);
+    process.exit(0);
+  } catch {}
+}
+
+// 5. Inject --patch overlay if present to guarantee no deepseek models are mounted
 const finalArgs = [];
 let patchInjected = false;
 

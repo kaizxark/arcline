@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-session-title",
-  "description": "Log-backed session title service and provider registry for the DeepSeek Harness",
+  "description": "Log-backed session title service and provider registry for the ARCline",
   "version": "0.2.1-rc.3",
   "publishConfig": {
     "access": "public"

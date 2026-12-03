@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-home-paths",
-  "description": "Shared filesystem path helpers for the DeepSeek Harness",
+  "description": "Shared filesystem path helpers for the ARCline",
   "version": "0.2.1-rc.3",
   "publishConfig": {
     "access": "public"

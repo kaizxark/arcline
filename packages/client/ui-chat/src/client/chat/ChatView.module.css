@@ -322,30 +322,23 @@
   overflow: hidden;
 }
 
-.runningWhaleAnimated {
-  display: none;
-  position: absolute;
-  inset: 0;
+.runningArcSvg {
+  display: block;
 }
 
-.runningWhaleStill {
-  display: initial;
+.runningArcRing {
+  transform-origin: 12px 12px;
 }
 
-@supports (mask-mode: alpha) and (mask-image: url('')) {
-  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    .runningWhaleAnimated {
-      display: block;
-      background: currentColor;
-      mask: url('../assets/running-whale@2x.png') center / 100% 100% no-repeat;
-      mask-mode: alpha;
-      /* Keep animated-mask repaints on an icon-sized composited layer. */
-      will-change: transform;
-    }
+@media (prefers-reduced-motion: no-preference) {
+  .runningArcRing {
+    animation: arcline-spin 1.4s linear infinite;
+  }
+}
 
-    .runningWhaleStill {
-      display: none;
-    }
+@keyframes arcline-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 

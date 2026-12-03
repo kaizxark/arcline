@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-acp",
-  "description": "Automation-only Agent Client Protocol server for driving DeepSeek Harness agents over JSON-RPC stdio",
+  "description": "Automation-only Agent Client Protocol server for driving ARCline agents over JSON-RPC stdio",
   "version": "0.2.1-rc.3",
   "publishConfig": {
     "access": "public"
